@@ -1,0 +1,95 @@
+# Substation concept designer
+
+Type in a few numbers and get a first design for an electrical substation: drawings, schedules, calculations and a 3D model. It is one static web page. There is no server, and no AI runs in the page.
+
+**[Open the designer](https://rafidmorshedi.github.io/substation-designer/)**
+
+> **This is a sample project.** I made it to see what is possible with AI in substation design. An AI model (Claude) read the public standards and wrote the code. No substation engineer has checked it. Do not use it for real design or construction.
+
+[![The designer, showing the 3D model of a 66/11 kV substation](docs/screenshot.png)](https://rafidmorshedi.github.io/substation-designer/)
+
+## What you get
+
+You choose the voltage (33/11, 66/11, 132/11, 132/22 or 132/33 kV), the load, the growth and the busbar type. Everything else has a default that you can change. The page then makes:
+
+| Subject | Output |
+|---|---|
+| Arrangement | Ranked transformer options, single line diagram, site plan, section, 3D model |
+| Protection | Schemes for each bay, protection diagram, preliminary relay settings, grading chart |
+| SCADA | Signal list, module quantities, network diagram |
+| Cables | Control cable schedule with lengths, trench plan, conduit and voltage drop checks |
+| Structures | Column sizes, base plates, bolts, footing depths, concrete quantities |
+| Earthing and lightning | Earth grid, touch and step voltages, lightning masts |
+
+You can download it all as Excel (with live formulas), DXF, SVG, IFC, an HTML report and JSON.
+
+| Below ground | Cable routes |
+|---|---|
+| ![3D view of footings and cable trenches](docs/below-ground.png) | ![Plan of the control and power cable trenches](docs/cable-routes.png) |
+
+## Worked example
+
+The default design is a 66/11 kV substation with a load of 28 MVA that grows 2% a year for 20 years.
+
+**1. How large is the load at the end?**
+
+28 × 1.02²⁰ = **41.6 MVA**
+
+**2. How many transformers?** The supply must continue with one transformer out of service. Three 25 MVA transformers leave two in service:
+
+(3 − 1) × 25 = **50 MVA**, which is more than 41.6 MVA
+
+**3. What current does each one supply at 11 kV?**
+
+25,000 ÷ (√3 × 11) = **1,312 A**, or 1,706 A at the 130% overload. The page selects 2,000 A switchgear.
+
+**4. How large is a fault at 11 kV?** On a 100 MVA base, the network is 0.058 per unit and the transformer is 0.67 per unit:
+
+100 ÷ (√3 × 11 × (0.058 + 0.67)) = **7.2 kA**, which is less than the 13.1 kA limit
+
+From there, the page lays out the site (53 × 66 m), selects the protection and sizes the cables and footings. Each calculation shows its value, whether it is a standard value, an assumed value or a result, and a link to its source.
+
+## Where the rules come from
+
+The rules follow the public [Endeavour Energy technical standards](https://www.endeavourenergy.com.au/working-with-us/standards-forms-and-guides/standards). The page cites each document and clause, and links to the PDF. The PDFs are not in this repository. The standards belong to Endeavour Energy, and the MIT license here does not cover them.
+
+Endeavour Energy did not make, check or approve this project. Standards change, so always read the current version.
+
+## Limits
+
+- **Relay settings, structures and footings are preliminary.** A protection engineer and a registered structural engineer must do them again.
+- **Some values are assumed.** These include soil strengths, equipment weights, some equipment sizes, conductor loads and cable data. The page marks them "Assumed".
+- **Footings use typical soil values**, not a geotechnical report.
+- **Not included:** wiring terminations, reinforcement, drainage, building design, noise, capacitor banks, network studies and planning approval.
+- **Known fault:** on some 132/33 kV double busbar layouts, a cable trench overlaps footings by about 20 mm.
+- The files pass automated format checks, but nobody has tested them in AutoCAD or Revit.
+
+## How it works
+
+Each calculation is one formula. The page evaluates it, and the same formula goes into the Excel file. The layout is one list of simple solids. The plan, section, 3D view, DXF and IFC files all use that list, so they agree with each other.
+
+| File in `src/` | Contents |
+|---|---|
+| `page.html` | The form and the styles |
+| `1-rules.js` | Values from the standards, with their sources |
+| `2-engine.js` | Options, ratings, faults, busbar, earthing |
+| `2b-secondary.js` | Protection, SCADA and control cables |
+| `2c-civil.js` | Structures and footings |
+| `3-layout.js` | The solids |
+| `4-draw.js`, `4b-draw2.js` | The drawings |
+| `5-export.js` | Excel, DXF, IFC and the report |
+| `6-view3d.js`, `7-app.js` | The 3D view and the page |
+
+To change it, edit `src/`, then run:
+
+```sh
+node build.js            # writes index.html
+node --test              # quick tests
+FULL=1 node --test       # all 1,568 combinations, about 5 minutes
+```
+
+There is nothing to install. The page loads [three.js](https://threejs.org), [ExcelJS](https://github.com/exceljs/exceljs) and [JSZip](https://stuk.github.io/jszip/) from a CDN.
+
+## License
+
+[MIT](LICENSE). Provided as is, with no warranty of any kind.

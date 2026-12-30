@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Substation concept designer</title>
+<meta name="claude:search" content="Tool that makes a concept design for an electrical substation from a short form. It shows transformer options, a single line diagram, protection, relay settings, SCADA, cable routes, footings, a site plan, a section, a 3D model, calculations and links to the Endeavour Energy standards. It exports Excel, DXF and IFC files. White drawing sheets on a steel grey page with signal red controls. Also: zone substation layout generator, SLD generator, control cable schedule, footing design.">
+<meta name="description" content="A sample project that tests what AI can do in substation design. Type a few inputs and get drawings, schedules, calculations and a 3D model.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ccd3d7,#14191c);--pan:light-dark(#fff,#20282c);--ink:light-dark(#10171a,#eef2f3);--dim:light-dark(#46545b,#a9b7bd);--ln:light-dark(#b3bec3,#3a474d);--red:light-dark(#c3161c,#ff6b63);--btn:#c3161c;--ok:light-dark(#0f6b3c,#6fd39b);--fld:light-dark(#fff,#161d20);--lk:light-dark(#0b4f9e,#8fc2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,Arial,sans-serif;font-weight:700;line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-bottom:12px}p{margin:0 0 10px;max-width:70ch}a{color:var(--lk)}
+.wrap{max-width:1360px;margin:0 auto;padding:20px max(16px,2.5vw)}button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}:focus-visible{outline:3px solid var(--lk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header p{margin:8px 0 0;color:var(--dim)}main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}form,.sheet{background:var(--pan);padding:18px}
+form .g{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}label{display:block;font-weight:500;font-size:15px;line-height:1.25}label input,label select{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;font-size:16px;font-weight:400;background:var(--fld);border:1px solid var(--dim);border-radius:3px}
+.full{grid-column:1/-1}details summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}form details{border-top:1px solid var(--ln);margin-top:14px}form details+details{margin-top:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px}.b1{background:var(--btn);color:#fff;border:0;border-radius:3px;padding:0 18px;font-weight:600}.b2{background:none;border:1px solid var(--dim);border-radius:3px;padding:0 14px;font-weight:500}
+@media(min-width:1000px){main{grid-template-columns:330px minmax(0,1fr)}form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-self:start}}
+</style>
+<div class="wrap"><header><h1>Substation concept designer</h1><p>Type your data. The tool selects an arrangement, draws it, calculates it and links each rule to its standard. Results are a concept and a first design for an engineer to verify.</p><p><strong>This is a sample project, made to see what is possible with AI in substation design.</strong> It has no warranty. Do not use it for real design or construction. <a href="https://github.com/rafidmorshedi/substation-designer">See the code and the method</a>.</p></header></div>
+<div class="wrap" style="padding-top:0"><main>
+<form id="f" aria-label="Design data"><h2>Design data</h2><div class="g">
+<label class="full">Project name<input id="name"></label>
+<label class="full">Voltage<select id="pair"><option value="33/11">33/11 kV zone</option><option value="66/11">66/11 kV zone</option><option value="132/11">132/11 kV zone</option><option value="132/22">132/22 kV zone</option><option value="132/33">132/33 kV subtransmission</option></select></label>
+<label>Load now, MVA<input id="load" type="number" min="0.1" max="1000" step="any" inputmode="decimal"></label><label>Growth, % a year<input id="growth" type="number" min="0" max="30" step="any" inputmode="decimal"></label>
+<label>Design period, years<input id="years" type="number" min="0" max="60" inputmode="numeric"></label><label>Incoming lines<input id="nf" type="number" min="1" max="8" inputmode="numeric"></label>
+<label class="full">Supply security<select id="sec"><option value="N-1">N-1 (one transformer out)</option><option value="N">N (no spare transformer)</option></select></label>
+<label class="full">Primary busbar<select id="bus"><option value="single">Single (standard)</option><option value="ring">Ring</option><option value="double">Double</option><option value="tail">None, tail-ended</option></select></label></div>
+<details><summary>Existing substation</summary><div class="g"><label>Existing transformers<input id="en" type="number" min="0" max="4" inputmode="numeric"></label><label>Rating of each, MVA<input id="emva" type="number" min="1" max="200" step="any" inputmode="decimal"></label></div><p style="margin-top:10px;font-size:15px;color:var(--dim)">The tool keeps existing transformers in options that use the same rating.</p></details>
+<details><summary>Network and site data</summary><div class="g">
+<label>Fault level at primary, kA<input id="flt" type="number" min="1" max="63" step="any" inputmode="decimal"></label><label>Earth fault current, kA<input id="ef" type="number" min="0.1" max="63" step="any" inputmode="decimal"></label>
+<label>Fault current into soil, %<input id="split" type="number" min="1" max="100" step="any" inputmode="decimal"></label><label>Clearing time, s<input id="tclr" type="number" min="0.05" max="5" step="any" inputmode="decimal"></label>
+<label>Soil resistivity, Ωm<input id="rho" type="number" min="5" max="5000" step="any" inputmode="decimal"></label><label>Crushed rock, Ωm<input id="rock" type="number" min="500" max="10000" step="any" inputmode="decimal"></label>
+<label>Rain, 1 in 20 years, 24 h, mm<input id="rain" type="number" min="0" max="900" step="any" inputmode="decimal"></label><label>Load power factor<input id="pf" type="number" min="0.5" max="1" step="any" inputmode="decimal"></label>
+<label>Site width, m (0 = unknown)<input id="sw" type="number" min="0" max="2000" step="any" inputmode="decimal"></label><label>Site depth, m (0 = unknown)<input id="sd" type="number" min="0" max="2000" step="any" inputmode="decimal"></label></div></details>
+<details><summary>Protection and SCADA</summary><div class="g">
+<label class="full">Communications to the other line ends<select id="comms"><option value="dup">Two separate paths</option><option value="one">One path</option><option value="none">None</option></select></label>
+<label>Line length, km<input id="lkm" type="number" min="0.5" max="200" step="any" inputmode="decimal"></label><label>Generators of 2 MVA or more on feeders<select id="egen"><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label class="full">Single-phase switching on feeders<select id="sps"><option value="no">Limited</option><option value="yes">Common</option></select></label></div></details>
+<details><summary>Ground</summary><div class="g"><label class="full">Soil class for footings<select id="soil"><option value="soft">Soft clay, 25 kPa</option><option value="firm">Firm clay, 50 kPa</option><option value="stiff">Stiff clay, 100 kPa</option><option value="loose">Loose sand, 28°</option><option value="medium">Medium dense sand, 32°</option></select></label></div></details>
+<details><summary>Design choices</summary><div class="g">
+<label class="full">Transformer primary circuit breakers<select id="txcb"><option value="auto">Automatic</option><option value="yes">Yes</option><option value="no">No, motorised disconnectors</option></select></label>
+<label class="full">Space for a third transformer<select id="future"><option value="yes">Yes, when the standard has one</option><option value="no">No</option></select></label>
+<label class="full">Building wall with a 2 hour fire rating<select id="wall2h"><option value="yes">Yes</option><option value="no">No, non-combustible wall only</option></select></label>
+<label>Load control (AFIC)<select id="afic"><option value="no">No</option><option value="yes">Yes</option></select></label><label>Coast or mountains<select id="coast"><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label class="full">33 kV feeders (0 = automatic, 132/33 kV only)<input id="sf" type="number" min="0" max="30" inputmode="numeric"></label></div></details>
+<div class="bar" style="margin-top:14px"><button type="button" class="b2" id="reset">Reset to the example</button></div></form>
+<div id="out" style="display:grid;gap:20px;align-content:start">
+<style>
+#sum{display:grid;gap:14px 26px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#sum b{white-space:nowrap}#sum div{font-size:15px;color:var(--dim)}#sum b{display:block;font:700 32px/1.1 "Barlow Condensed",Barlow,Arial;color:var(--ink)}#say{font-size:18px;font-weight:600;margin-bottom:14px}#say.no{color:var(--red)}
+#tabs{display:flex;overflow-x:auto;gap:4px;margin-bottom:10px}#tabs button{flex:none;background:none;border:0;border-bottom:4px solid transparent;padding:0 12px;font-weight:600}#tabs [aria-selected=true]{border-color:var(--red);color:var(--red)}
+#draw{position:relative;background:#fff;height:min(74vh,720px,115vw);overflow:hidden;border:1px solid var(--ln);touch-action:none;cursor:grab}#draw>svg,#g3{position:absolute;inset:0;width:100%;height:100%}#g3{display:none}#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#zoom button{width:44px;background:#fff;color:#111;border:1px solid #667;border-radius:3px;font-size:20px;line-height:1}
+.dl{margin-top:12px}#msg{min-height:1.5em;margin:8px 0 0;font-size:15px;color:var(--dim)}
+</style>
+<section class="sheet"><p id="say"></p><div id="sum"></div></section>
+<section class="sheet"><div id="tabs" role="tablist" aria-label="Drawings"></div><div id="draw"><div id="g3"></div><div id="zoom"><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zo" aria-label="Zoom out">&minus;</button><button type="button" id="zf" aria-label="Fit the drawing">&#9635;</button><button type="button" id="ug" aria-pressed="false" style="width:auto;padding:0 10px;font-size:15px" hidden>Below ground</button></div></div>
+<p id="cap" style="margin:10px 0 0;font-size:15px;color:var(--dim)"></p>
+<div class="bar dl"><button type="button" class="b1" data-x="zip">Download all files</button><button type="button" class="b2" data-x="xlsx">Excel</button><button type="button" class="b2" data-x="sheet">This drawing, DXF</button><button type="button" class="b2" data-x="ifc">IFC 3D model</button><button type="button" class="b2" data-x="html">Report</button><button type="button" class="b2" data-x="json">Data</button></div><p id="msg" role="status"></p></section>
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:600;color:var(--dim)}td.n{font-variant-numeric:tabular-nums;font-weight:600}
+#opt tr[data-i]{cursor:pointer}#opt .on{background:color-mix(in srgb,var(--red) 13%,transparent)}#opt button{background:none;border:0;padding:0;min-height:32px;font-weight:700;text-decoration:underline;color:var(--lk)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}#warn{margin:0;padding-left:20px}#warn li{margin-bottom:8px;max-width:78ch}.tag{font-size:13px;color:var(--dim)}.tag.assumed{color:var(--red);font-weight:600}#calc details,#sch details{border-top:1px solid var(--ln)}
+.scroll{overflow-x:auto}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{border:0;padding:2px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--dim);font-weight:400}#opt tr{grid-template-columns:1fr 1fr;column-gap:12px}#opt td:first-child{grid-column:1/-1}.stack td:empty{display:none}.stack td:first-child{font-weight:600}}
+</style>
+<section class="sheet"><h2>Items for an engineer to resolve</h2><ul id="warn"></ul></section>
+<section class="sheet"><h2>Transformer options</h2><p id="on"></p><table id="opt" class="stack"></table></section>
+<section class="sheet"><h2>Rule checks</h2><p>Failed checks are also at the top of “Items for an engineer to resolve”.</p><details class="fold"><summary>Show all checks</summary><table id="chk" class="stack"></table></details></section>
+<section class="sheet" id="calc"><h2>Calculations</h2><p>“Assumed” values are not from a standard. Replace them with project data.</p><div id="cl"></div></section>
+<section class="sheet" id="sch"><h2>Schedules</h2><p>Select a schedule to open it. The Excel file has all of them.</p><div id="sl"></div></section>
+<section class="sheet"><h2>Equipment list</h2><details class="fold"><summary>Show the equipment list</summary><table id="eq" class="stack"></table></details></section>
+<section class="sheet"><h2>Standards</h2><p>The tool uses rules from these Endeavour Energy documents. Always use the latest version in the <a id="lib">standards library</a>.</p><details class="fold"><summary>Show the documents</summary><table id="src" class="stack"></table></details>
+<h2 style="margin-top:26px">What the tool does not design</h2><p>Final relay settings, wiring terminations, the steel and concrete details for construction, drainage, building structure and services, noise, security systems, capacitor banks and planning approval. It also does not do the load at risk study, a network fault study or a full earthing study.</p><p>The protection settings, structures and footings are preliminary. A protection engineer and a registered structural engineer must do these designs again and approve them. Transformer sizes come from Endeavour Energy drawings. Other equipment sizes are assumed.</p><p>Endeavour Energy did not make, check or approve this tool.</p><p>The tool is provided as is, with no warranty of any kind. You use it at your own risk.</p></section>
+</div></main></div>
