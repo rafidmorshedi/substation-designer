@@ -51,7 +51,7 @@ node cli.js --pair 66/11 --load 40 --out ./result
 
 [`schema.json`](schema.json) gives the name, unit, limits and default of each input. A bad input gives an error message, not a design. `summary.json` gives the selected option, the checks, the assumed values and the items that an engineer must resolve.
 
-**The skill** in [`skills/substation-designer`](skills/substation-designer/SKILL.md) tells an agent how to do all of this and what it must tell you about the result. Copy that folder to the skills folder of your agent. For Claude Code, that is `~/.claude/skills/`. Agents without skills can read [`llms.txt`](llms.txt).
+**The skill** in [`skills/substation-designer`](skills/substation-designer/SKILL.md) tells an agent how to do all of this and what it must tell you about the result. To install it, run `npx skills add rafidmorshedi/substation-designer`, or copy that folder to the skills folder of your agent. For Claude Code, that is `~/.claude/skills/`. Agents without skills can read [`llms.txt`](llms.txt).
 
 ## Worked example
 
