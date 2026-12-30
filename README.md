@@ -21,6 +21,8 @@ You choose the voltage (33/11, 66/11, 132/11, 132/22 or 132/33 kV), the load, th
 | Structures | Column sizes, base plates, bolts, footing depths, concrete quantities |
 | Earthing and lightning | Earth grid, touch and step voltages, lightning masts |
 
+The 3D model is the first thing on the page. Drag to turn it, and select any item to see its rating, size and footing. The controls below it change the load, the year, the number of lines, the busbar or take a transformer out of service. The model updates, the transformers change colour with their loading, and the page lists what changed.
+
 You can download it all as Excel (with live formulas), DXF, SVG, IFC, an HTML report and JSON.
 
 | Below ground | Cable routes |

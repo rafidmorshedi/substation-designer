@@ -3,9 +3,10 @@
 function layout(I,o,q){
  const{p,s,n,ult,bus,nf,txcb}=q,c=CL[p],ph=c.c/1000,h1=c.h1/1000,h2=c.h2/1000,S=c.S/1000,es=EQ[p],O=[],G=txGeom(I.pair,o.m),ih=INS[p],[A,plate]=STAND[p],[,padL,padW,padT]=CBD[p],e=es*.28,cbh=.85;
  const F=[],dev=[],tr=[],L={O,F,dev,tr,G,count:k=>O.filter(a=>a.k==k&&!a.fut).length};
- const box=(k,x,y,z,dx,dy,dz,m={})=>{const a={k,t:'b',x,y,z,dx,dy,dz,...m};O.push(a);return a},cyl=(k,x,y,z,r,h,m={})=>{const a={k,t:'c',x,y,z,r,h,...m};O.push(a);return a},lin=(k,a,b,r,m={})=>{const e={k,t:'l',a,b,r,...m};O.push(e);return e};
+ let cd=null; // number of the device that the next solids belong to
+ const box=(k,x,y,z,dx,dy,dz,m={})=>{const a={k,t:'b',x,y,z,dx,dy,dz,...m};if(cd!=null)a.dev=cd;O.push(a);return a},cyl=(k,x,y,z,r,h,m={})=>{const a={k,t:'c',x,y,z,r,h,...m};if(cd!=null)a.dev=cd;O.push(a);return a},lin=(k,a,b,r,m={})=>{const e={k,t:'l',a,b,r,...m};if(cd!=null)e.dev=cd;O.push(e);return e};
  const col=(ty,x,y,z,m,w=.2)=>{box('st',x-w/2,y-w/2,0,w,w,z,{...m,ty});F.push({ty,x,y,fut:m.fut})};
- const reg=(k,bay,x,y,m)=>dev.push({k,bay,x,y,fut:!!m.fut});
+ const reg=(k,bay,x,y,m)=>{cd=dev.push({k,bay,x,y,fut:!!m.fut})-1};
  // bund: increase the margin until the wall is 1.0 m or less
  let mg=1.2;const X0=G.l1+G.l2,Y0=G.a+G.b,vol=a=>Math.max(1.5*o.oil/1000,o.oil/1000+I.rain/1000*a);while(vol((X0+2*mg)*(Y0+2*mg))/((X0+2*mg)*(Y0+2*mg)*.7)>1&&mg<3)mg+=.1;
  const bw=X0+2*mg,bl=Y0+2*mg,ofs=(G.l2-G.l1)/2;L.bw=bw;L.bl=bl;L.ofs=ofs;
@@ -44,11 +45,11 @@ function layout(I,o,q){
  {let i0=0;uSecs.forEach((_,i)=>{const g=sw.filter(a=>a.sec==i).length,r=Math.floor(i0/per),X=bx+1.5+((i0%per)+Math.min(g,per-(i0%per))/2)*pw+(r?.9:0);T('F',[X,Y.bk],[X,L.d-.5],{fut:i>=o.secs.length,sec:i});i0+=g})}
  const three=f=>[-1,0,1].forEach(i=>f(i*ph));
  const zb=(h,k=1)=>Math.max(h-ih*k,2.44);
- const post=(k,bay,x,y,m,R=.14)=>{reg(k,bay,x,y,m);three(d=>{const z=zb(h1,1.05);col('POST',x+d,y,z,m);cyl(k,x+d,y,z,R,h1-z,m)})};
+ const post=(k,bay,x,y,m,R=.14)=>{reg(k,bay,x,y,m);three(d=>{const z=zb(h1,1.05);col('POST',x+d,y,z,m);cyl(k,x+d,y,z,R,h1-z,m)});cd=null};
  // d='y': blades point along y and phases are along x
  const P3=(d,x,y,u,v)=>d=='y'?[x+v,y+u]:[x+u,y+v];
- const dis=(bay,d,x,y,h,m)=>{reg('ds',bay,x,y,m);const z=zb(h);[-A/2,A/2].forEach(v=>{const[a,b]=P3(d,x,y,0,v);col('DISC',a,b,z-.2,m,.25)});[-e,e].forEach(u=>{const[a,b]=P3(d,x,y,u,-ph-.2),[f,g]=P3(d,x,y,u,ph+.2);lin('beam',[a,b,z-.1],[f,g,z-.1],.09,m)});three(v=>{const[a,b]=P3(d,x,y,-e,v),[f,g]=P3(d,x,y,e,v);cyl('ds',a,b,z,.1,h-z,m);cyl('dp',f,g,z,.1,h-z,m);lin('bl',[a,b,h+.05],[f,g,h+.05],.045,m)})};
- const brk=(bay,d,x,y,h,m)=>{reg('cb',bay,x,y,m);F.push({ty:'CB',x,y,d,fut:m.fut});const zt=Math.max(h-ih-.45,1.7);[-1,1].forEach(v=>[-.45,.45].forEach(u=>{const[a,b]=P3(d,x,y,u,v*(ph+.1));box('st',a-.06,b-.06,0,.12,.12,zt,m)}));three(v=>{const[a,b]=P3(d,x,y,-.62,v),[f,g]=P3(d,x,y,.62,v);lin('cb',[a,b,zt],[f,g,zt],.27,m);[-1,1].forEach(u=>{const[r,t]=P3(d,x,y,u*.42,v),[i,j]=P3(d,x,y,u*cbh,v);lin('bush',[r,t,zt+.2],[i,j,h],.11,m)})});const[a,b]=P3(d,x,y,0,ph+.75);box('tank',a-.35,b-.3,.5,.7,.6,1.5,m)};
+ const dis=(bay,d,x,y,h,m)=>{reg('ds',bay,x,y,m);const z=zb(h);[-A/2,A/2].forEach(v=>{const[a,b]=P3(d,x,y,0,v);col('DISC',a,b,z-.2,m,.25)});[-e,e].forEach(u=>{const[a,b]=P3(d,x,y,u,-ph-.2),[f,g]=P3(d,x,y,u,ph+.2);lin('beam',[a,b,z-.1],[f,g,z-.1],.09,m)});three(v=>{const[a,b]=P3(d,x,y,-e,v),[f,g]=P3(d,x,y,e,v);cyl('ds',a,b,z,.1,h-z,m);cyl('dp',f,g,z,.1,h-z,m);lin('bl',[a,b,h+.05],[f,g,h+.05],.045,m)});cd=null};
+ const brk=(bay,d,x,y,h,m)=>{reg('cb',bay,x,y,m);F.push({ty:'CB',x,y,d,fut:m.fut});const zt=Math.max(h-ih-.45,1.7);[-1,1].forEach(v=>[-.45,.45].forEach(u=>{const[a,b]=P3(d,x,y,u,v*(ph+.1));box('st',a-.06,b-.06,0,.12,.12,zt,m)}));three(v=>{const[a,b]=P3(d,x,y,-.62,v),[f,g]=P3(d,x,y,.62,v);lin('cb',[a,b,zt],[f,g,zt],.27,m);[-1,1].forEach(u=>{const[r,t]=P3(d,x,y,u*.42,v),[i,j]=P3(d,x,y,u*cbh,v);lin('bush',[r,t,zt+.2],[i,j,h],.11,m)})});const[a,b]=P3(d,x,y,0,ph+.75);box('tank',a-.35,b-.3,.5,.7,.6,1.5,m);cd=null};
  const con=(x,a,b,za,zb,m)=>three(d=>lin('con',[x+d,a,za],[x+d,b,zb],.03,m));
  const toBus=(x,y,B,m,z=h2)=>[-1,0,1].forEach(i=>lin('con',[x+i*ph,y,h1],[x+i*ph,B+i*ph,z],.03,m));
  const sel=(bay,X,m)=>{const yc=(Y.b1+Y.b2)/2;dis(bay,'y',X,yc,h1,m);toBus(X,yc-e,Y.b1,m);toBus(X,yc+e,Y.b2,m)};
@@ -62,7 +63,7 @@ function layout(I,o,q){
    dis(b,'y',X,Y.td,h1,mt);if(txcb){brk(b,'y',X,Y.tc,h1,mt);con(X,Y.td+e,Y.tc-cbh,h1,h1,mt);con(X,Y.tc+cbh,Y.ts,h1,h1,mt)}else{post('ct',b,X,Y.tct,mt,.19);con(X,Y.td+e,Y.ts,h1,h1,mt)}post('sa',b,X,Y.ts,mt,.11);
    reg('tx',b,X-G.TL/2,cl-G.a,mt);const zt=.4,ht=G.h*.6;
    box('tx',X-G.TL/2,cl-G.TW/2,zt,G.TL,G.TW,ht,{...mt,name:b});box('rad',X-G.TL*.48,cl+G.TW/2+.38,.8,G.TL*.96,G.b-G.TW/2-.38,ht*.95,mt);lin('cons',[X-G.l1+.6,cl-1.1,zt+ht+.6],[X-G.l1+.6,cl+1.3,zt+ht+.6],.42,mt);box('rad',X-G.TL/2+.3,cl-G.a,.7,1,G.a-G.TW/2,1.7,mt);box('lvb',X+G.TL/2-.3,cl-.85,zt,G.l2-G.TL/2+.3,1.7,ht*.75,mt);
-   [-1,0,1].forEach(i=>{cyl('bush',X+i*G.bs,cl-G.bo,zt+ht,.13,G.h*.3,mt);lin('con',[X+i*ph,Y.ts,h1],[X+i*G.bs,cl-G.bo,zt+ht+G.h*.3],.03,mt)});
+   [-1,0,1].forEach(i=>cyl('bush',X+i*G.bs,cl-G.bo,zt+ht,.13,G.h*.3,mt));cd=null;[-1,0,1].forEach(i=>{lin('con',[X+i*ph,Y.ts,h1],[X+i*G.bs,cl-G.bo,zt+ht+G.h*.3],.03,mt)});
    box('slab',X+ofs-bw/2,Y.bu,0,bw,bl,.12,mt);box('plin',X-G.TL/2-.38,cl-G.TW/2-.38,.12,G.TL+.76,G.TW+.76,.28,mt)}});
  L.finishBunds=bh=>{L.bh=bh;tcs.forEach(k=>{const mt={tx:k.t,fut:k.t>=n,col:cols.indexOf(k)},a=k.x+ofs-bw/2,b=.2;box('bund',a-b,Y.bu-b,0,bw+2*b,b,bh,mt);box('bund',a-b,Y.be,0,bw+2*b,b,bh,mt);box('bund',a-b,Y.bu,0,b,bl,bh,mt);box('bund',a+bw,Y.bu,0,b,bl,bh,mt)})};
  // fire walls
