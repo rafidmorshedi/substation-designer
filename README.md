@@ -29,6 +29,30 @@ You can download it all as Excel (with live formulas), DXF, SVG, IFC, an HTML re
 |---|---|
 | ![3D view of footings and cable trenches](docs/below-ground.png) | ![Plan of the control and power cable trenches](docs/cable-routes.png) |
 
+## Use it with an AI agent
+
+People and AI agents can use the same page. There are two methods.
+
+**1. The agent has a browser.** Put the inputs in the link. No click is necessary:
+
+- [`?pair=66/11&load=40`](https://rafidmorshedi.github.io/substation-designer/?pair=66/11&load=40) opens the full page with that design. The download buttons work as usual.
+- [`?pair=66/11&load=40&view=summary`](https://rafidmorshedi.github.io/substation-designer/?pair=66/11&load=40&view=summary) shows only a short result as JSON.
+
+The page calculates in JavaScript. A tool that only reads the HTML of a link does not get the result.
+
+**2. The agent can run code.** This gives all the files, with no browser. It needs Node 18 or later:
+
+```sh
+git clone --depth 1 https://github.com/rafidmorshedi/substation-designer
+cd substation-designer
+npm install                                    # only for the Excel file
+node cli.js --pair 66/11 --load 40 --out ./result
+```
+
+[`schema.json`](schema.json) gives the name, unit, limits and default of each input. A bad input gives an error message, not a design. `summary.json` gives the selected option, the checks, the assumed values and the items that an engineer must resolve.
+
+**The skill** in [`skills/substation-designer`](skills/substation-designer/SKILL.md) tells an agent how to do all of this and what it must tell you about the result. Copy that folder to the skills folder of your agent. For Claude Code, that is `~/.claude/skills/`. Agents without skills can read [`llms.txt`](llms.txt).
+
 ## Worked example
 
 The default design is a 66/11 kV substation with a load of 28 MVA that grows 2% a year for 20 years.
@@ -80,17 +104,18 @@ Each calculation is one formula. The page evaluates it, and the same formula goe
 | `3-layout.js` | The solids |
 | `4-draw.js`, `4b-draw2.js` | The drawings |
 | `5-export.js` | Excel, DXF, IFC and the report |
+| `5b-agent.js` | The input list, input checks, links and the summary |
 | `6-view3d.js`, `7-app.js` | The 3D view and the page |
 
 To change it, edit `src/`, then run:
 
 ```sh
-node build.js            # writes index.html
+node build.js            # writes index.html and schema.json
 node --test              # quick tests
 FULL=1 node --test       # all 1,568 combinations, about 5 minutes
 ```
 
-There is nothing to install. The page loads [three.js](https://threejs.org), [ExcelJS](https://github.com/exceljs/exceljs) and [JSZip](https://stuk.github.io/jszip/) from a CDN.
+`engine.js` loads the same code in Node, and `cli.js` is the command line tool. Only the Excel file of the command line tool needs a package (ExcelJS). The page loads [three.js](https://threejs.org), [ExcelJS](https://github.com/exceljs/exceljs) and [JSZip](https://stuk.github.io/jszip/) from a CDN.
 
 ## License
 

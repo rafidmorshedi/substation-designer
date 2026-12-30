@@ -1,4 +1,1 @@
-// Loads the calculation and drawing code without a browser.
-const fs=require('fs'),path=require('path'),S=path.join(__dirname,'..','src');
-const src=fs.readdirSync(S).filter(f=>f.endsWith('.js')&&!/^[67]-/.test(f)).sort().map(f=>fs.readFileSync(path.join(S,f),'utf8')).join('\n');
-module.exports=new Function(src+';return{design,options,DEF,gridCalc,svgOf,dxf,ifc,report,SHEETS}')();
+module.exports=require('../engine.js');

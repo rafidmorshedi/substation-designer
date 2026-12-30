@@ -1,0 +1,28 @@
+# Substation concept designer
+
+> Makes a concept design for an electrical substation from a few inputs. Sample project. Not for real design or construction. No substation engineer has checked it. Endeavour Energy did not make, check or approve it.
+
+The page calculates in JavaScript. If your tool reads only HTML, you do not get a result.
+
+## With a browser that runs JavaScript
+
+Put the inputs in the link:
+
+- Result as JSON: https://rafidmorshedi.github.io/substation-designer/?pair=66/11&load=40&view=summary
+- Full page with download buttons: https://rafidmorshedi.github.io/substation-designer/?pair=66/11&load=40
+
+## With a shell and Node 18 or later
+
+    git clone --depth 1 https://github.com/rafidmorshedi/substation-designer
+    cd substation-designer && npm install
+    node cli.js --pair 66/11 --load 40 --out ./result
+
+## Files
+
+- [Inputs, units, limits and defaults](https://rafidmorshedi.github.io/substation-designer/schema.json)
+- [Skill with full instructions](https://raw.githubusercontent.com/rafidmorshedi/substation-designer/main/skills/substation-designer/SKILL.md)
+- [Code and method](https://github.com/rafidmorshedi/substation-designer)
+
+## Tell the user
+
+Report failed checks, assumed values, defaults that you used and the items for an engineer. Give the user the `page` link from the summary.

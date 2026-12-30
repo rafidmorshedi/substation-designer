@@ -1,0 +1,252 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Substation concept designer: inputs",
+ "description": "All inputs are optional. An input that you do not give uses its default. Use the same names in the URL, on the command line and in an input file.",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "name": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "Project name",
+   "default": "Example zone substation"
+  },
+  "pair": {
+   "enum": [
+    "33/11",
+    "66/11",
+    "132/11",
+    "132/22",
+    "132/33"
+   ],
+   "description": "Voltage, primary/secondary. 33/11 = 33/11 kV zone; 66/11 = 66/11 kV zone; 132/11 = 132/11 kV zone; 132/22 = 132/22 kV zone; 132/33 = 132/33 kV subtransmission",
+   "default": "66/11"
+  },
+  "load": {
+   "type": "number",
+   "minimum": 0.1,
+   "maximum": 1000,
+   "description": "Load now, MVA",
+   "default": 28
+  },
+  "growth": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 30,
+   "description": "Load growth, % a year",
+   "default": 2
+  },
+  "years": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 60,
+   "description": "Design period, years",
+   "default": 20
+  },
+  "nf": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 8,
+   "description": "Incoming lines",
+   "default": 2
+  },
+  "sec": {
+   "enum": [
+    "N-1",
+    "N"
+   ],
+   "description": "Supply security. N-1 = One transformer can be out of service; N = No spare transformer",
+   "default": "N-1"
+  },
+  "bus": {
+   "enum": [
+    "single",
+    "ring",
+    "double",
+    "tail"
+   ],
+   "description": "Primary busbar. single = Single (standard); ring = Ring; double = Double; tail = None, tail-ended",
+   "default": "single"
+  },
+  "en": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 4,
+   "description": "Existing transformers. 0 = new site",
+   "default": 0
+  },
+  "emva": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 200,
+   "description": "Rating of each existing transformer, MVA. Used only if en is more than 0",
+   "default": 25
+  },
+  "flt": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 63,
+   "description": "Fault level at the primary, kA",
+   "default": 15
+  },
+  "ef": {
+   "type": "number",
+   "minimum": 0.1,
+   "maximum": 63,
+   "description": "Earth fault current, kA",
+   "default": 10
+  },
+  "split": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 100,
+   "description": "Fault current that flows into the soil, %",
+   "default": 20
+  },
+  "tclr": {
+   "type": "number",
+   "minimum": 0.05,
+   "maximum": 5,
+   "description": "Fault clearing time, s",
+   "default": 0.5
+  },
+  "rho": {
+   "type": "number",
+   "minimum": 5,
+   "maximum": 5000,
+   "description": "Soil resistivity, ohm m",
+   "default": 100
+  },
+  "rock": {
+   "type": "number",
+   "minimum": 500,
+   "maximum": 10000,
+   "description": "Crushed rock resistivity, ohm m",
+   "default": 3000
+  },
+  "rain": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 900,
+   "description": "Rain in 24 hours, 1 in 20 years, mm",
+   "default": 150
+  },
+  "pf": {
+   "type": "number",
+   "minimum": 0.5,
+   "maximum": 1,
+   "description": "Load power factor",
+   "default": 0.95
+  },
+  "sw": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 2000,
+   "description": "Site width, m. 0 = unknown",
+   "default": 0
+  },
+  "sd": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 2000,
+   "description": "Site depth, m. 0 = unknown",
+   "default": 0
+  },
+  "comms": {
+   "enum": [
+    "dup",
+    "one",
+    "none"
+   ],
+   "description": "Communications to the other line ends. dup = Two separate paths; one = One path; none = None",
+   "default": "dup"
+  },
+  "lkm": {
+   "type": "number",
+   "minimum": 0.5,
+   "maximum": 200,
+   "description": "Line length, km",
+   "default": 10
+  },
+  "egen": {
+   "enum": [
+    "yes",
+    "no"
+   ],
+   "description": "Generators of 2 MVA or more on feeders. yes = Yes; no = No",
+   "default": "no"
+  },
+  "sps": {
+   "enum": [
+    "no",
+    "yes"
+   ],
+   "description": "Single-phase switching on feeders. no = Limited; yes = Common",
+   "default": "no"
+  },
+  "soil": {
+   "enum": [
+    "soft",
+    "firm",
+    "stiff",
+    "loose",
+    "medium"
+   ],
+   "description": "Soil class for footings. soft = Soft clay, 25 kPa; firm = Firm clay, 50 kPa; stiff = Stiff clay, 100 kPa; loose = Loose sand, 28 degrees; medium = Medium dense sand, 32 degrees",
+   "default": "firm"
+  },
+  "txcb": {
+   "enum": [
+    "auto",
+    "yes",
+    "no"
+   ],
+   "description": "Transformer primary circuit breakers. auto = Automatic; yes = Yes; no = No, motorised disconnectors",
+   "default": "auto"
+  },
+  "future": {
+   "enum": [
+    "yes",
+    "no"
+   ],
+   "description": "Space for a third transformer. yes = Yes, when the standard has one; no = No",
+   "default": "yes"
+  },
+  "wall2h": {
+   "enum": [
+    "yes",
+    "no"
+   ],
+   "description": "Building wall with a 2 hour fire rating. yes = Yes; no = No, non-combustible wall only",
+   "default": "yes"
+  },
+  "afic": {
+   "enum": [
+    "yes",
+    "no"
+   ],
+   "description": "Load control (AFIC). yes = Yes; no = No",
+   "default": "no"
+  },
+  "coast": {
+   "enum": [
+    "yes",
+    "no"
+   ],
+   "description": "Coast or mountains. yes = Yes; no = No",
+   "default": "no"
+  },
+  "sf": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 30,
+   "description": "33 kV feeders. 0 = automatic. 132/33 kV only",
+   "default": 0
+  },
+  "option": {
+   "type": "string",
+   "pattern": "^[1-9][0-9]*x[0-9]+$",
+   "description": "Transformer option to design, for example 3x25. If you do not give it, the tool uses its first option."
+  }
+ }
+}

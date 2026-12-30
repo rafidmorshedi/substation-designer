@@ -1,0 +1,11 @@
+{
+  "name": "substation-designer",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Concept designs for electrical substations. Sample project, not for real design or construction.",
+  "license": "MIT",
+  "bin": { "substation-designer": "cli.js" },
+  "scripts": { "build": "node build.js", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "optionalDependencies": { "exceljs": "4.4.0" }
+}
