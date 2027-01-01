@@ -25,4 +25,4 @@ Put the inputs in the link:
 
 ## Tell the user
 
-Report failed checks, assumed values, defaults that you used and the items for an engineer. Give the user the `page` link from the summary.
+Report the design code, failed checks, assumed values, defaults that you used and the items for an engineer. Give the user the `page` link from the summary.

@@ -6,8 +6,8 @@ test('earth grid agrees with IEEE 80 example B.1',()=>{
  const g=X.gridCalc({Lx:70,Ly:70,D:7,rho:400,d:.01,h:.5,rl:0,nr:0,ig:1908,kii:Math.pow(22,-2/11)});
  assert.ok(Math.abs(g.Km-.89)<.005);assert.ok(Math.abs(g.Em-1002)<2);assert.ok(Math.abs(g.Rg-2.78)<.01)});
 
-test('the example passes all of its rule checks',()=>{
- const M=X.design(X.DEF);assert.equal(M.o.id,'3x25');assert.deepEqual(M.checks.filter(c=>c.v!='OK').map(c=>c.label),[])});
+test('the example passes all rule checks but the earth potential rise, which needs a study',()=>{
+ const M=X.design(X.DEF);assert.equal(M.o.id,'3x25');assert.deepEqual(M.checks.filter(c=>c.v!='OK').map(c=>c.id),['kepr'])});
 
 test('every combination gives valid numbers and drawings',()=>{
  const full=process.env.FULL;let n=0;

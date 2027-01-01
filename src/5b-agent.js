@@ -49,13 +49,13 @@ const srcOf=r=>{const p=refParts(r);return p?{source:p.text,url:p.url}:{}};
 function summary(M,given){const{o,V,L}=M,bad=M.checks.filter(c=>c.v!='OK'),r=(v,d=1)=>+(+v).toFixed(d);
  return{tool:'Substation concept designer',status:'Concept only. Not for construction. No substation engineer has checked this tool or this result.',
   result:`${o.n} x ${o.m} MVA, ${M.I.pair} kV. `+(o.ok?`The capacity is sufficient for ${r(o.need)} MVA.`:`The capacity is NOT sufficient for ${r(o.need)} MVA.`)+(o.st=='deviation'?' This arrangement is not in the standard list and needs approval.':'')+(bad.length?` Rule checks that need a review: ${bad.length}.`:' All rule checks passed.'),
-  capacity_sufficient:!!o.ok,page:designLink(M.I,o.id),
+  design_code:designId(M),tool_version:VERSION,capacity_sufficient:!!o.ok,page:designLink(M.I,o.id),
   inputs:M.I,...(given?{defaults_used:Object.keys(INPUTS).filter(k=>!given.includes(k))}:{}),
-  selected_option:{id:o.id,transformers:o.n,rating_MVA:o.m,status:OSTAT[o.st],load_at_end_MVA:r(o.need),firm_capacity_MVA:o.firm},
+  selected_option:{id:o.id,transformers:o.n,rating_MVA:o.m,status:OSTAT[o.st],load_at_end_MVA:r(o.need),firm_capacity_MVA:o.firm,largest_transformer_loading_percent:r(V.lpc,0),loading_condition:M.I.sec=='N'||o.n==1?'all in service':'one out of service'},
   results:{feeders:M.nfd,primary_circuit_breakers:M.ncb,site_width_m:r(L.w),site_depth_m:r(L.d),secondary_fault_level_kA:r(V[o.sts?'fa':'f1'],2),scada_signals:M.PR.G.length,control_cables:M.PR.K.filter(k=>!k.fut).length,yard_concrete_m3:r(V.vto,0)},
-  checks:{passed:M.checks.length-bad.length,total:M.checks.length,review:bad.map(c=>({check:c.label,...srcOf(c.ref)}))},
+  checks:{passed:M.checks.length-bad.length,total:M.checks.length,can_fail:{passed:verifyCount(M).realOK,total:verifyCount(M).real},note:'Only the can_fail checks depend on the inputs. For the others, the tool selected a size or a dimension that passes.',review:bad.map(c=>({check:c.label,...srcOf(c.ref)}))},
   items_for_an_engineer:M.W.map(([a,t])=>({item:t,...srcOf(a)})),
   assumed_values:M.C.filter(c=>c.kind=='assumed').map(c=>({section:c.sec,item:c.label,value:c.v,unit:c.unit,...(c.note?{note:c.note}:{})})),
   other_options:M.opts.filter(x=>x.id!=o.id).map(x=>({id:x.id,status:OSTAT[x.st],firm_capacity_MVA:x.firm,capacity_sufficient:!!x.ok,cost_index:r(x.idx)}))}}
-const designData=M=>({tool:'Substation concept designer',status:'Concept only. Not for construction.',input:M.I,option:M.o,values:M.V,equipment:M.E,schedules:M.T.map(t=>({title:t.t,columns:t.h,rows:t.r})),items_to_resolve:M.W.map(([r,t])=>({text:t,source:refParts(r)})),solids:M.L.O});
+const designData=M=>({tool:'Substation concept designer',status:'Concept only. Not for construction.',design_code:designId(M),tool_version:VERSION,input:M.I,calculations:M.C,verification:verification(M).T.map(t=>({title:t.t,note:t.note,columns:t.h,rows:t.r})),option:M.o,values:M.V,equipment:M.E,schedules:M.T.map(t=>({title:t.t,columns:t.h,rows:t.r})),items_to_resolve:M.W.map(([r,t])=>({text:t,source:refParts(r)})),solids:M.L.O});
 const styledSvg=D=>svgOf(D).replace('>','><style>'+DCSS+'</style>');

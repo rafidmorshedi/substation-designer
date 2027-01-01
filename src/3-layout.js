@@ -21,7 +21,7 @@ function layout(I,o,q){
  // switchroom. The width of the power trench comes from the number of conduits.
  const wP=Math.ceil((3*Math.ceil(cur(o.m,s)*1.3/650-1e-9)+2)/2)*.25+.2;
  const[pw,pd]=PANEL[s],uSecs=ult>n?(T2[s+':'+o.m]||o.secs):o.secs,sw=[];let fn=0;
- uSecs.forEach((k,i)=>{const fut=i>=o.secs.length,t=o.multi?(uSecs.length==6?[0,1,1,2,2,0][i]:Math.floor(uSecs.length==4?i%2:i/2)):i;sw.push({n:'T'+(t+1),k:'tx',sec:i,fut,t});for(let j=0;j<k;j++)sw.push({n:'F'+ ++fn,k:'f',sec:i,fut});sw.push({n:'VT',k:'vt',sec:i,fut});if(i<uSecs.length-1&&(!o.multi||i%2==0))sw.push({n:'BS',k:'bs',sec:i,fut:i+1>=o.secs.length},{n:'Riser',k:'r',sec:i,fut:i+1>=o.secs.length})});sw.push({n:'Spare',k:'s',sec:uSecs.length-1});
+ uSecs.forEach((k,i)=>{const fut=i>=o.secs.length,t=secTx(o,uSecs.length,i);sw.push({n:'T'+(t+1),k:'tx',sec:i,fut,t});for(let j=0;j<k;j++)sw.push({n:'F'+ ++fn,k:'f',sec:i,fut});sw.push({n:'VT',k:'vt',sec:i,fut});if(i<uSecs.length-1&&(!o.multi||i%2==0))sw.push({n:'BS',k:'bs',sec:i,fut:i+1>=o.secs.length},{n:'Riser',k:'r',sec:i,fut:i+1>=o.secs.length})});sw.push({n:'Spare',k:'s',sec:uSecs.length-1});
  const np=sw.length,rows=np>26?2:1,per=Math.ceil(np/rows),rl=per*pw,bdd=rows==1?Math.max(1+pd+2.2,7):1+pd+2.6+pd+1;L.sw=sw;L.uSecs=uSecs;
  // control room: rows of panels with 0.6 m behind and 1.2 m in front
  const cper=Math.max(3,Math.floor((bdd-2.2)/.8+1e-6)),crow=Math.ceil(q.cp.length/cper),ccw=Math.max(5,crow*2.4+1.2),bdw=rl+3+ccw+3.5;L.bdw=bdw;L.bdd=bdd;L.np=np;L.rows=rows;L.pd=pd;L.ccw=ccw;L.rl=rl;
@@ -41,7 +41,7 @@ function layout(I,o,q){
  cols.forEach(k=>{const bay=[k.f!=null?'L'+(k.f+1):0,k.t!=null?'T'+(k.t+1):0].filter(Boolean),xb=k.x+bo;bay.forEach(b=>L.route.br[b]=xb);T('C3',[xb,k.f!=null?Y.vt-.6:Y.td-.6],[xb,yc],{fut:k.t>=n&&k.f==null})});
  const xs0=Math.min(xW,...cols.map(k=>k.x+bo)),xs1=Math.max(xE,...cols.map(k=>k.x+bo));T('C1',[xs0,yc],[xs1,yc]);
  ['W','E'].forEach(k=>{const r=L.route[k];T('C1',[r.x,yc],[r.x,r.yf],{k});T('C1',[Math.min(r.x,r.xe),r.yf],[Math.max(r.x,r.xe),r.yf],{k});T('C1',[r.xe,r.yf],[r.xe,Y.bg],{k})});
- tcs.forEach((k,i)=>{const xp=k.x+ofs+bw/2+.45+wP/2,fut=k.t>=n,yl=Y.bg-2.7-wP/2-(tcs.length-1-i)*(wP+.3),pi=sw.map((a,j)=>a.k=='tx'&&a.t==k.t?j:-1).filter(j=>j>=0),j0=pi[Math.floor(pi.length/2)]??0;T('P',[k.x+G.l2-.5,Y.cl],[xp,Y.cl],{fut,tx:k.t});let xi=bx+1.5+(j0%per+.5)*pw;if(i&&xi<xl+wP+.3)xi=xl+wP+.3;const kw=wP/2+1.3;if(Math.abs(xi-xW)<kw)xi=xW+kw;if(Math.abs(xi-xE)<kw)xi=xE-kw;if(Math.abs(xi-xp)<.6)xi=xp;xl=xi;T('P',[xp,Y.cl],[xp,xi==xp?Y.bg:yl],{fut,tx:k.t});if(xi!=xp){T('P',[Math.min(xp,xi),yl],[Math.max(xp,xi),yl],{fut,tx:k.t});T('P',[xi,yl],[xi,Y.bg],{fut,tx:k.t})}});
+ tcs.forEach((k,i)=>{const xp=k.x+ofs+bw/2+.45+wP/2,fut=k.t>=n,yl=Y.bg-2.7-wP/2-(tcs.length-1-i)*(wP+.3),pi=sw.map((a,j)=>a.k=='tx'&&a.t==k.t?j:-1).filter(j=>j>=0),j0=pi[0]??0;T('P',[k.x+G.l2-.5,Y.cl],[xp,Y.cl],{fut,tx:k.t});let xi=bx+1.5+(j0%per+.5)*pw;if(i&&xi<xl+wP+.3)xi=xl+wP+.3;const kw=wP/2+1.3;if(Math.abs(xi-xW)<kw)xi=xW+kw;if(Math.abs(xi-xE)<kw)xi=xE-kw;if(Math.abs(xi-xp)<.6)xi=xp;xl=xi;T('P',[xp,Y.cl],[xp,xi==xp?Y.bg:yl],{fut,tx:k.t});if(xi!=xp){T('P',[Math.min(xp,xi),yl],[Math.max(xp,xi),yl],{fut,tx:k.t});T('P',[xi,yl],[xi,Y.bg],{fut,tx:k.t})}});
  {let i0=0;uSecs.forEach((_,i)=>{const g=sw.filter(a=>a.sec==i).length,r=Math.floor(i0/per),X=bx+1.5+((i0%per)+Math.min(g,per-(i0%per))/2)*pw+(r?.9:0);T('F',[X,Y.bk],[X,L.d-.5],{fut:i>=o.secs.length,sec:i});i0+=g})}
  const three=f=>[-1,0,1].forEach(i=>f(i*ph));
  const zb=(h,k=1)=>Math.max(h-ih*k,2.44);

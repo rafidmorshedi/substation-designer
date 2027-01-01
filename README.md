@@ -25,6 +25,28 @@ The 3D model is the first thing on the page. Drag to turn it, and select any ite
 
 You can download it all as Excel (with live formulas), DXF, SVG, IFC, an HTML report and JSON.
 
+## For the person who verifies the design
+
+The tool does not verify its own design. It gives the verifier what they need to do it:
+
+- **`verification-pack.html`**: one document to print or save as PDF. It has the design basis, every formula with its values, the registers below and all drawings.
+- **`verification.xlsx`**: the same registers, with yellow cells to fill in.
+
+| Register | What it is for |
+|---|---|
+| Inputs | The value, who confirms it and the evidence necessary |
+| Assumptions | Every assumed value, with a place to close it |
+| Checks | Both sides of each check, the margin and the type of check |
+| Second method | Important results, calculated again with a different method |
+| Sensitivity | What changes if an input is wrong |
+| Information requests | Studies, tests and supplier data that are still missing |
+| Check sheet | Tasks for each discipline, with documents and acceptance criteria |
+| Equipment data, coordinates, work not designed, standards, sign-off | The remaining items for a review |
+
+Each design has a code, for example `1B8B5EF5`. It is on every drawing and document, and it changes when an input changes.
+
+**A passed check is not always evidence.** “Can fail” checks depend on your inputs. For “Size selected” and “Layout” checks, the tool made the choice that passes, so check the loads and the method.
+
 | Below ground | Cable routes |
 |---|---|
 | ![3D view of footings and cable trenches](docs/below-ground.png) | ![Plan of the control and power cable trenches](docs/cable-routes.png) |
@@ -65,13 +87,16 @@ The default design is a 66/11 kV substation with a load of 28 MVA that grows 2% 
 
 (3 − 1) × 25 = **50 MVA**, which is more than 41.6 MVA
 
+The 11 kV busbar sections operate separately, so one transformer takes the full load of the lost section: 2/3 × 41.6 = **27.7 MVA**, or 111% of its rating. This is a temporary overload, below the 130% limit.
+
 **3. What current does each one supply at 11 kV?**
 
 25,000 ÷ (√3 × 11) = **1,312 A**, or 1,706 A at the 130% overload. The page selects 2,000 A switchgear.
 
-**4. How large is a fault at 11 kV?** On a 100 MVA base, the network is 0.058 per unit and the transformer is 0.67 per unit:
+**4. How large is a fault at 11 kV?** On a 100 MVA base, the network is 0.064 per unit and the transformer is 0.67 per unit. The voltage factor is 1.1:
 
-100 ÷ (√3 × 11 × (0.058 + 0.67)) = **7.2 kA**, which is less than the 13.1 kA limit
+
+1.1 × 100 ÷ (√3 × 11 × (0.064 + 0.67)) = **7.9 kA**, which is less than the 13.1 kA limit
 
 From there, the page lays out the site (53 × 66 m), selects the protection and sizes the cables and footings. Each calculation shows its value, whether it is a standard value, an assumed value or a result, and a link to its source.
 
@@ -105,6 +130,7 @@ Each calculation is one formula. The page evaluates it, and the same formula goe
 | `4-draw.js`, `4b-draw2.js` | The drawings |
 | `5-export.js` | Excel, DXF, IFC and the report |
 | `5b-agent.js` | The input list, input checks, links and the summary |
+| `5c-verify.js` | The verification pack and workbook |
 | `6-view3d.js`, `7-app.js` | The 3D view and the page |
 
 To change it, edit `src/`, then run:

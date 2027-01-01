@@ -1,6 +1,6 @@
 {
   "name": "substation-designer",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Concept designs for electrical substations. Sample project, not for real design or construction.",
   "license": "MIT",

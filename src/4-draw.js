@@ -21,7 +21,7 @@ function sld(M){
    A.c(x,yt-2.2,2.4,v1,f);A.c(x,yt+1.2,2.4,v2,f);A.l(x-3.6,yt+2.8,x+3.4,yt-4,'eq',f);A.t(x+4,yt-1.6,2,`T${k.t+1}${f?' (future)':k.t<o.reuse?' (existing)':''}`,'start','tx b',f);A.t(x+4,yt+.9,1.7,`${o.m} MVA, ${p}/${s} kV`,'start','tx',f);A.t(x+4,yt+3.1,1.7,`Z ${o.Z} pu${o.zstd?'':' (assumed)'}`,'start','tx',f)}});
  // secondary
  const x0=(W-tot)/2;let x=x0;const sc=secs.map((k,i)=>{const c={a:x,b:x+sw[i],m:x+sw[i]/2};x+=sw[i]+gap;return c});
- const map=multi?(n==2?[[0,2],[1,3]]:n==1?[[0,1]]:n==3?[[0,5],[1,2],[3,4]]:secs.reduce((a,_,i)=>{const t=Math.floor(i/2);(a[t]=a[t]||[]).push(i);return a},[])):secs.map((_,i)=>[i]);
+ const map=multi?(n==2?[[0,2],[1,3]]:n==1?[[0,1]]:n==3?[[0,5],[1,2],[3,4]]:secs.reduce((a,_,i)=>{const t=secTx(o,secs.length,i);(a[t]=a[t]||[]).push(i);return a},[])):secs.map((_,i)=>[i]);
  const tie=i=>multi?(n==3?i%2==0:n==2?i%2==0:i%2==0):true,yt=(bus=='tail'?38:52)+dd;let fn=1;
  sc.forEach((c,i)=>{A.l(c.a,y2,c.b,y2,v2+' busl');A.t(c.a,y2-1.1,1.6,'S'+(i+1),'start');for(let k=0;k<secs[i];k++){const X=c.a+(k+.5)*sw[i]/secs[i];A.l(X,y2,X,y2+9,v2);cb(X,y2+4,v2);A.l(X-.7,y2+7.8,X,y2+9,v2);A.l(X+.7,y2+7.8,X,y2+9,v2);A.t(X,y2+11.2,1.6,'F'+fn++)}
   if(i<sc.length-1&&tie(i)){A.l(c.b,y2,sc[i+1].a,y2,v2);cb((c.b+sc[i+1].a)/2,y2,v2);A.t((c.b+sc[i+1].a)/2,y2+2.8,1.5,o.sts?'':'open')}});

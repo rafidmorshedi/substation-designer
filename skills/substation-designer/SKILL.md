@@ -32,7 +32,7 @@ node cli.js --pair 66/11 --load 40 --out ./result
 ```
 
 - The command prints a summary as JSON and writes it to `result/summary.json`.
-- `--files json,xlsx,ifc,report,dxf,svg` selects the files. The default is all of them.
+- `--files json,xlsx,ifc,report,verification,dxf,svg` selects the files. The default is all of them.
 - `--option 3x25` selects a transformer option. The summary lists the other options.
 - Exit code 2 means that an input is not valid. Read the message, correct the input and run it again. Do not change a value that the user gave without telling the user.
 - Exit code 1 means that a file was not made. Look at `files_not_made`.
@@ -50,7 +50,9 @@ If the page has no result in it, your tool does not run JavaScript. Do not use m
 ## 3. Check the result
 
 - If `capacity_sufficient` is false, no available option supplies the load, or the selected option is too small. Say this first.
-- Report every item in `checks.review`.
+- Report every item in `checks.review`. The earth potential rise check usually needs a study, so do not hide it.
+- Do not use the number of passed checks as proof. Only the checks in `checks.can_fail` depend on the inputs.
+- If `largest_transformer_loading_percent` is more than 100, say that it is a temporary overload.
 - If the status of the option is "Needs approval", say that it is not a standard arrangement. If a standard option in `other_options` also has sufficient capacity, name it.
 
 ## 4. Tell the user
@@ -61,7 +63,8 @@ Always include:
 2. The inputs that used a default and can change the design.
 3. The failed checks and the most important items from `items_for_an_engineer`.
 4. That some values are assumed. Name the ones that matter to the question. The full list is in `assumed_values`.
-5. The `page` link from the summary, so that the user can open the same design.
-6. This limit: the result is a concept from a sample project, and no substation engineer has checked the tool. It is not for real design or construction. Endeavour Energy did not make, check or approve it.
+5. For a person who must check the design: `verification-pack.html` and `verification.xlsx`. They have the inputs to confirm, the assumptions, the missing information and the check sheet. Give the `design_code` too.
+6. The `page` link from the summary, so that the user can open the same design.
+7. This limit: the result is a concept from a sample project, and no substation engineer has checked the tool. It is not for real design or construction. Endeavour Energy did not make, check or approve it.
 
 Give links to the source PDFs when you state a rule. The summary has them. Do not call the design compliant or approved.
