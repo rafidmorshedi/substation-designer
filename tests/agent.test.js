@@ -5,7 +5,7 @@ const X=require('../engine.js'),R=path.join(__dirname,'..'),run=(...a)=>spawnSyn
 test('the input list agrees with the defaults and the form',()=>{
  assert.deepEqual(Object.keys(X.INPUTS).sort(),Object.keys(X.DEF).sort());assert.deepEqual(X.checkInputs(X.DEF).errors,[]);
  const h=fs.readFileSync(path.join(R,'src/page.html'),'utf8');
- for(const[k,d]of Object.entries(X.INPUTS)){if(k=='name')continue;
+ for(const[k,d]of Object.entries(X.INPUTS)){if(d[1]===undefined)continue;
   if(typeof d[1]=='object'){const s=new RegExp(`<select id="${k}">(.*?)</select>`).exec(h)[1];assert.deepEqual([...s.matchAll(/value="([^"]+)"/g)].map(m=>m[1]).sort(),Object.keys(d[1]).sort(),k)}
   else{const t=new RegExp(`<input id="${k}"[^>]*>`).exec(h)[0];assert.equal(+/min="([^"]+)"/.exec(t)[1],d[2],k);assert.equal(+/max="([^"]+)"/.exec(t)[1],d[3],k);assert.equal(!/step="any"/.test(t),!!d[4],k)}}});
 

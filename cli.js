@@ -36,8 +36,8 @@ async function main(){
  const M=X.design(c.I,c.option),S=X.summary(M,c.given);
  if(opt.out){const made=[],failed=[],put=(n,d)=>{const p=path.join(opt.out,n);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,d);made.push(n)};
   const today=new Date().toISOString().slice(0,10);
-  const make={json:()=>put('design.json',JSON.stringify(X.designData(M),null,1)),ifc:()=>put('model.ifc',X.ifc(M)),report:()=>put('report.html',X.report(M)),verification:()=>put('verification-pack.html',X.verifyHtml(M,today)),
-   dxf:()=>X.SHEETS.forEach(([n,,f,k])=>put(`drawings-dxf/${n}.dxf`,X.dxf(f(M),k))),svg:()=>X.SHEETS.forEach(([n,,f])=>put(`drawings-svg/${n}.svg`,X.styledSvg(f(M)))),
+  const make={json:()=>put('design.json',JSON.stringify(X.designData(M),null,1)),ifc:()=>put('model.ifc',X.ifc(M)),report:()=>put('report.html',X.report(M,today)),verification:()=>put('verification-pack.html',X.verifyHtml(M,today)),
+   dxf:()=>X.SHEETS.forEach(([n,,f])=>put(`drawings-dxf/${n}.dxf`,X.dxf(f(M)))),svg:()=>X.SHEETS.forEach(([n,,f])=>put(`drawings-svg/${n}.svg`,X.styledSvg(f(M)))),
    xlsx:async()=>{try{globalThis.ExcelJS=require('exceljs')}catch(e){throw Error('the exceljs package is not installed. Run "npm install" in '+__dirname)}put('calculations.xlsx',Buffer.from(await X.xlsx(M)));put('verification.xlsx',Buffer.from(await X.verifyXlsx(M,today)))}};
   for(const k of new Set(files))try{await make[k]()}catch(e){failed.push({file:k,reason:e.message});console.error(`${k} was not made: ${e.message}`);process.exitCode=1}
   S.folder=path.resolve(opt.out);S.files=[...made,'summary.json'];if(failed.length)S.files_not_made=failed;put('summary.json',JSON.stringify(S,null,1))}

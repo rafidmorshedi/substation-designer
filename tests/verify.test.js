@@ -24,7 +24,7 @@ test('the verification tables are complete for many designs',()=>{
   const M=X.design({...X.DEF,pair,bus,soil,load,sec}),S=X.verification(M),n=[pair,bus].join(' ');
   S.T.forEach(t=>{assert.ok(t.r.length,n+t.id);assert.equal(t.w.length,t.h.length,t.id);t.r.forEach(r=>{assert.equal(r.length,t.h.length,n+t.id);r.forEach(v=>assert.ok(v!==undefined&&!/NaN|undefined|Infinity/.test(String(v)),`${n} ${t.id}: ${r}`))})});
   const g=k=>S.T.find(t=>t.id==k).r;g('Second method').forEach(r=>assert.equal(r[7],'Agrees',n+': '+r));
-  assert.equal(g('Assumptions').length,M.C.filter(c=>c.kind=='assumed').length);assert.equal(g('Checks').length,M.checks.length);assert.equal(g('Inputs').length,Object.keys(X.INPUTS).length-1-(pair=='132/33'?0:1)-1)}});
+  assert.equal(g('Assumptions').length,M.C.filter(c=>c.kind=='assumed').length);assert.equal(g('Checks').length,M.checks.length);assert.equal(g('Inputs').length,Object.keys(X.INPUTS).length-2-(pair=='132/33'?0:1)-1)}});
 test('the design code changes with each input and is on all documents',()=>{
  const M=X.design(X.DEF),c=X.designId(M);assert.match(c,/^[0-9A-F]{8}$/);assert.equal(c,X.designId(X.design(X.DEF)));assert.notEqual(c,X.designId(X.design({...X.DEF,rho:101})));assert.notEqual(c,X.designId(X.design(X.DEF,'2x35')));
  X.SHEETS.forEach(([k,,f])=>assert.ok(X.svgOf(f(M)).includes(c),k));for(const h of[X.report(M),X.verifyHtml(M,'2027-01-02')]){assert.ok(h.includes(c));assert.ok(!/undefined|NaN/.test(h))}assert.equal(X.summary(M).design_code,c)});

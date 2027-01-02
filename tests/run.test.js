@@ -13,7 +13,7 @@ test('every combination gives valid numbers and drawings',()=>{
  const full=process.env.FULL;let n=0;
  for(const pair of PAIRS)for(const bus of BUS)for(const nf of full?[1,2,3,5]:[2])for(const future of full?['yes','no']:['yes']){const I={...X.DEF,pair,bus,nf,future};
   const os=X.options(I);for(const o of full?os:os.slice(0,2)){n++;const M=X.design(I,o.id),id=[pair,bus,nf,o.id].join(' ');
-   M.C.forEach(r=>assert.ok(typeof r.v!='number'||isFinite(r.v),id+' '+r.id));X.SHEETS.forEach(([k,,f])=>assert.ok(!/NaN|undefined/.test(X.svgOf(f(M))),id+' '+k))}}
+   M.C.forEach(r=>assert.ok(typeof r.v!='number'||isFinite(r.v),id+' '+r.id));X.SHEETS.forEach(([k,,f])=>assert.ok(!/NaN|undefined/.test(X.svgOf(f(M))),id+' '+k));assert.ok(X.agreement(M).every(r=>r[7]=='Agrees'),id+' agreement')}}
  console.log(n+' designs')});
 
 test('footings do not overlap trenches or each other by more than 25 mm',()=>{

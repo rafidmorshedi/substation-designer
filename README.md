@@ -15,6 +15,7 @@ You choose the voltage (33/11, 66/11, 132/11, 132/22 or 132/33 kV), the load, th
 | Subject | Output |
 |---|---|
 | Arrangement | Ranked transformer options, single line diagram, site plan, section, 3D model |
+| Documents | A short concept report for stakeholders, a verification pack for engineers, 11 drawings on A3 sheets |
 | Protection | Schemes for each bay, protection diagram, preliminary relay settings, grading chart |
 | SCADA | Signal list, module quantities, network diagram |
 | Cables | Control cable schedule with lengths, trench plan, conduit and voltage drop checks |
@@ -23,19 +24,30 @@ You choose the voltage (33/11, 66/11, 132/11, 132/22 or 132/33 kV), the load, th
 
 The 3D model is the first thing on the page. Drag to turn it, and select any item to see its rating, size and footing. The controls below it change the load, the year, the number of lines, the busbar or take a transformer out of service. The model updates, the transformers change colour with their loading, and the page lists what changed.
 
-You can download it all as Excel (with live formulas), DXF, SVG, IFC, an HTML report and JSON.
+You can download it all as Excel (with live formulas), DXF, SVG, IFC, HTML documents and JSON.
+
+| Document | For | Size |
+|---|---|---|
+| `report.html`, the concept report | Managers and other stakeholders | About 10 pages, A4 |
+| `verification-pack.html` | Engineers who check the design | About 50 pages, A3 |
+
+Open a document in Chrome or Edge, then print it or save it as PDF. Each drawing has a title block, a legend, notes, a scale and boxes for signatures.
+
+[![Single line diagram on an A3 sheet](docs/single-line-diagram.png)](docs/single-line-diagram.png)
 
 ## For the person who verifies the design
 
 The tool does not verify its own design. It gives the verifier what they need to do it:
 
-- **`verification-pack.html`**: one document to print or save as PDF. It has the design basis, every formula with its values, the registers below and all drawings.
+- **`verification-pack.html`**: one document to print or save as PDF. It has the design basis, all drawings, the registers below and every formula with its values.
 - **`verification.xlsx`**: the same registers, with yellow cells to fill in.
 
 | Register | What it is for |
 |---|---|
 | Inputs | The value, who confirms it and the evidence necessary |
+| Agreement | The quantity of each item, counted again on each drawing, in the 3D model and in the lists |
 | Assumptions | Every assumed value, with a place to close it |
+| Selected sizes | Sizes that the tool selected so that the checks pass |
 | Checks | Both sides of each check, the margin and the type of check |
 | Second method | Important results, calculated again with a different method |
 | Sensitivity | What changes if an input is wrong |
@@ -43,7 +55,7 @@ The tool does not verify its own design. It gives the verifier what they need to
 | Check sheet | Tasks for each discipline, with documents and acceptance criteria |
 | Equipment data, coordinates, work not designed, standards, sign-off | The remaining items for a review |
 
-Each design has a code, for example `1B8B5EF5`. It is on every drawing and document, and it changes when an input changes.
+Each design has a code, for example `33B20130`. It is on every drawing and document, and it changes when an input changes.
 
 **A passed check is not always evidence.** “Can fail” checks depend on your inputs. For “Size selected” and “Layout” checks, the tool made the choice that passes, so check the loads and the method.
 
@@ -112,12 +124,15 @@ Endeavour Energy did not make, check or approve this project. Standards change, 
 - **Some values are assumed.** These include soil strengths, equipment weights, some equipment sizes, conductor loads and cable data. The page marks them "Assumed".
 - **Footings use typical soil values**, not a geotechnical report.
 - **Not included:** wiring terminations, reinforcement, drainage, building design, noise, capacitor banks, network studies and planning approval.
-- **Known fault:** on some 132/33 kV double busbar layouts, a cable trench overlaps footings by about 20 mm.
+- **Not in the single line diagram:** earth switches, neutral earthing and the vector group of zone transformers.
+- **Very large sites have small text at A3.** The title block then tells you to print the drawing at A2 or A1.
 - The files pass automated format checks, but nobody has tested them in AutoCAD or Revit.
 
 ## How it works
 
-Each calculation is one formula. The page evaluates it, and the same formula goes into the Excel file. The layout is one list of simple solids. The plan, section, 3D view, DXF and IFC files all use that list, so they agree with each other.
+Each calculation is one formula. The page evaluates it, and the same formula goes into the Excel file. The layout makes one list of solids and one list of devices. The single line diagram, the plans, the section, the 3D view, the lists and the DXF and IFC files all read these two lists. Each device has one number, for example `L1-CB`, on all of them.
+
+The tests read the 3D model as an electrical circuit. They check that each line connects to each transformer, that the phases and the steel have the clearances of SDI 527, and that each bay of a double busbar can use one busbar or the other. They also count the equipment on each document.
 
 | File in `src/` | Contents |
 |---|---|
@@ -127,10 +142,11 @@ Each calculation is one formula. The page evaluates it, and the same formula goe
 | `2b-secondary.js` | Protection, SCADA and control cables |
 | `2c-civil.js` | Structures and footings |
 | `3-layout.js` | The solids |
-| `4-draw.js`, `4b-draw2.js` | The drawings |
-| `5-export.js` | Excel, DXF, IFC and the report |
+| `4-draw.js`, `4b-draw2.js`, `4c-sheet.js` | The drawings and the A3 sheet |
+| `5-export.js` | Excel, DXF and IFC |
 | `5b-agent.js` | The input list, input checks, links and the summary |
-| `5c-verify.js` | The verification pack and workbook |
+| `5c-verify.js` | The verification pack and workbook, and the agreement check |
+| `5d-report.js` | The concept report |
 | `6-view3d.js`, `7-app.js` | The 3D view and the page |
 
 To change it, edit `src/`, then run:
@@ -138,7 +154,7 @@ To change it, edit `src/`, then run:
 ```sh
 node build.js            # writes index.html and schema.json
 node --test              # quick tests
-FULL=1 node --test       # all 1,568 combinations, about 5 minutes
+FULL=1 node --test       # all 1,568 combinations, about 10 minutes
 ```
 
 `engine.js` loads the same code in Node, and `cli.js` is the command line tool. Only the Excel file of the command line tool needs a package (ExcelJS). The page loads [three.js](https://threejs.org), [ExcelJS](https://github.com/exceljs/exceljs) and [JSZip](https://stuk.github.io/jszip/) from a CDN.

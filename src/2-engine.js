@@ -14,7 +14,7 @@ const cur=(m,kv)=>m*1000/(Math.sqrt(3)*kv);
 const up=(x,list)=>list.find(a=>a>=x-1e-6);
 
 function gridCalc(g){ // IEEE 80 simplified method, square mesh
- const{Lx,Ly,D,rho,d,h,rl,nr,ig}=g,nx=Math.round(Ly/D)+1,ny=Math.round(Lx/D)+1,LC=nx*Lx+ny*Ly,LP=2*(Lx+Ly),A=Lx*Ly,LR=nr*rl;
+ const{Lx,Ly,D,rho,d,h,rl,nr,ig}=g,nx=Math.ceil(Ly/D-1e-9)+1,ny=Math.ceil(Lx/D-1e-9)+1,LC=nx*Lx+ny*Ly,LP=2*(Lx+Ly),A=Lx*Ly,LR=nr*rl;
  const n=2*LC/LP*Math.sqrt(LP/(4*Math.sqrt(A))),Kh=Math.sqrt(1+h),Ki=.644+.148*n;
  const Km=(Math.log(D*D/(16*h*d)+(D+2*h)**2/(8*D*d)-h/(4*d))+(g.kii||1)/Kh*Math.log(8/(Math.PI*(2*n-1))))/(2*Math.PI);
  const LM=nr?LC+(1.55+1.22*rl/Math.sqrt(Lx*Lx+Ly*Ly))*LR:LC;
@@ -55,7 +55,7 @@ function design(I,id){
  const bus=I.bus,nf=bus=='tail'?ult:Math.max(1,I.nf),txcb=bus=='ring'||bus=='tail'?false:I.txcb=='yes'||bus=='double'||(I.txcb=='auto'&&nf!=n);
  // calculation rows
  const C=[],V={},row=(sec,id,label,unit,kind,v,ref,note)=>{const r={sec,id,label,unit,kind,ref:ref||'',note:note||''};if(kind=='calc'||kind=='check'){r.f=v;r.v=evalF(v,k=>{if(!(k in V))throw Error('no '+k);return V[k]})}else r.v=v;if(id in V)throw Error('duplicate '+id);V[id]=r.v;C.push(r);return r.v};
- let sec='';const inp=(i,l,u,v)=>row(sec,i,l,u,'input',v),std=(i,l,u,v,r,q)=>row(sec,i,l,u,'standard',v,r,q),asm=(i,l,u,v,q)=>row(sec,i,l,u,'assumed',v,'',q),cal=(i,l,u,f,r,q)=>row(sec,i,l,u,'calc',f,r,q),chk=(i,l,f,r,q)=>row(sec,i,l,'','check',`IF(${f},"OK","REVIEW")`,r,q);
+ let sec='';const inp=(i,l,u,v)=>row(sec,i,l,u,'input',v),std=(i,l,u,v,r,q)=>row(sec,i,l,u,'standard',v,r,q),asm=(i,l,u,v,q)=>row(sec,i,l,u,'assumed',v,'',q),sel=(i,l,u,v,q)=>row(sec,i,l,u,'selected',v,'',q),cal=(i,l,u,f,r,q)=>row(sec,i,l,u,'calc',f,r,q),chk=(i,l,f,r,q)=>row(sec,i,l,'','check',`IF(${f},"OK","REVIEW")`,r,q);
  sec='Load and transformers';
  inp('load','Load now','MVA',I.load);inp('g','Load growth','% each year',I.growth);inp('yr','Design period','years',I.years);
  cal('need','Load at the end of the design period','MVA','{load}*(1+{g}/100)^{yr}');
@@ -99,7 +99,7 @@ function design(I,id){
  sec='Primary busbar';
  const vw=I.coast=='yes'?1:.5;std('vw','Transverse wind speed for the rating','m/s',vw,'SDI517|5.2.2, Table 1|6');std('ta','Ambient temperature','°C',40,'SDI517|Table 4|7');std('tc','Maximum conductor temperature','°C',90,'SDI517|5.2.2(h)|7');std('em','Emissivity and solar absorption, grey conductor','',.8,'SDI517|Tables 2 and 3|7');std('sun','Solar radiation','W/m²',1000,'SDI517|5.2.2(c)|6');
  const amp=([D,w])=>{const d=D/1000,A=Math.PI*(D-w)*w,Re=d*vw*1.03/2.035e-5,qc=Math.max(1.01+1.35*Re**.52,.754*Re**.6)*.0286*50,qr=17.8*d*.8*(3.63**4-3.13**4);return Math.sqrt((qc+qr-800*d)/(3.93e-8/(A*1e-6)*1.03))};
- const tube=TUBE.find(t=>amp(t)>=Math.max(V.ibus,V.i1))||TUBE[5],twin=amp(tube)<V.ibus;
+ const nsp=bus=='tail'?0:LO.needSpan,tube=TUBE.find(t=>amp(t)>=Math.max(V.ibus,V.i1)&&t[2]>=nsp)||TUBE[5],twin=amp(tube)<V.ibus;
  std('od','Tube outside diameter','mm',tube[0],'SDI517|Annexure 1');std('wt','Tube wall thickness','mm',tube[1],'SDI517|Annexure 1');
  cal('ta2','Tube cross-section','mm²','PI()*({od}-{wt})*{wt}');cal('re','Reynolds number','','{od}/1000*{vw}*1.03/0.00002035','','Air properties at 65 °C');
  cal('qc','Heat lost by convection','W/m','MAX(1.01+1.35*{re}^0.52,0.754*{re}^0.6)*0.0286*({tc}-{ta})','SDI517|5.2.2(a)|6','IEEE 605 method');
@@ -109,8 +109,8 @@ function design(I,id){
  std('pc','Phase centres of the busbar','m',mm('c'),'SDI527|4, Table 1');asm('pkf','Peak factor','',2.5,'Peak current divided by RMS current');
  cal('fsc','Short-circuit force on the middle phase','N/m','SQRT(3)/2*2*10^-7*({pkf}*{sc1}*1000)^2/{pc}','SDI517|5.3.1|7','Rated fault level is used, not the actual fault level.');
  std('vu','Ultimate wind speed','m/s',48,'SDI518|5.2.3');cal('fw','Wind force','N/m','0.5*1.2*{vu}^2*1.2*{od}/1000','SDI518|5.2.3','Drag factor 1.2 is assumed.');
- std('ins','Insulator strength','kN',10,'SDI517|Annexure 1');asm('insf','Part of the insulator strength used','',.5,'Safety factor of 2');std('smax','Maximum unsupported length of the tube','m',tube[2],'SDI517|Annexure 1');
- cal('span','Maximum support spacing','m','MIN({smax},{ins}*1000*{insf}/({fsc}+{fw}))','SDI517|5.3.1|7');LO.span(V.span);LO.drawBus();
+ {const k=up(nsp*(V.fsc+V.fw)/500,[10,12.5,16,20,25])||25;if(k==10)std('ins','Insulator strength','kN',10,'SDI517|Annexure 1');else{sel('ins','Insulator strength','kN',k,`SDI 517 uses 10 kN insulators. This busbar needs a stronger class, because no support can stand below the connections of a bay (${nsp.toFixed(1)} m).`);W.push(['SDI517|Annexure 1',`The busbar supports are up to ${nsp.toFixed(1)} m apart at each bay, so they need ${k} kN insulators. SDI 517 uses 10 kN insulators. Confirm the insulator class, or select a busbar arrangement with supports nearer to each other.`])}}asm('insf','Part of the insulator strength used','',.5,'Safety factor of 2');std('smax','Maximum unsupported length of the tube','m',tube[2],'SDI517|Annexure 1');
+ cal('span','Maximum support spacing','m','MIN({smax},{ins}*1000*{insf}/({fsc}+{fw}))','SDI517|5.3.1|7');LO.span(V.span);LO.drawBus();LO.tagAll();if(bus!='tail'){cal('spa','Largest support spacing in the layout','m',LO.maxSpan.toFixed(3),'','The tool measures the 3D model.');chk('kspn','Busbar supports are not too far apart','{spa}<={span}+0.001','SDI517|5.3.1|7')}
  if(twin)W.push(['SDI517|Annexure 1','No single tube in the table carries the total busbar current. Use two tubes, or show that load does not go through one section.']);
 
  sec='Transformer size';
@@ -147,13 +147,13 @@ function design(I,id){
  cal('cs','Surface layer factor Cs','','1-0.09*(1-{rho}/{rock})/(2*{hs}+0.09)','EDI001|5.3.1|25','IEEE 80 equation');
  cal('vt','Touch voltage limit in the substation, 70 kg','V','0.157/SQRT({tcl})*(1000+1.5*{cs}*{rock})','EDI001|5.3.1, Table 5-10|25');cal('vs','Step voltage limit in the substation, 70 kg','V','0.157/SQRT({tcl})*(1000+6*{cs}*{rock})','EDI001|Table 5-10|25');
  cal('vtp','Touch voltage limit at the fence, 50 kg, soil surface','V','0.116/SQRT({tcl})*(1000+1.5*{rho})','EDI001|Table 5-10|25');
- asm('strip','Width of the crushed rock strip outside the fence','m',1.2,'The tool adds this strip. A person who touches the fence from the outside stands on it.');cal('vfr','Touch voltage limit at the fence, 50 kg, on the strip','V','0.116/SQRT({tcl})*(1000+1.5*{cs}*{rock})','EDI001|Table 5-10|25');
+ sel('strip','Width of the crushed rock strip outside the fence','m',1.2,'The tool adds this strip. A person who touches the fence from the outside stands on it.');cal('vfr','Touch voltage limit at the fence, 50 kg, on the strip','V','0.116/SQRT({tcl})*(1000+1.5*{cs}*{rock})','EDI001|Table 5-10|25');
  const dc=Math.sqrt(4*cu/Math.PI/.75)/1000,Lx=LO.w+2,Ly=LO.d+2;let G,D;
  for(D=10;D>=2.5;D-=.5){const nr=4+2*Math.floor(Lx/(2*D))+2*Math.floor(Ly/(2*D));G={Lx,Ly,D,rho:I.rho,d:dc,h:.5,rl:3,nr,ig:V.ig};if(gridCalc(G).Em<=Math.min(V.vt,V.vfr))break}
  if(D<2.5){D=2.5;G.D=D}const gc=gridCalc(G);LO.earth(D,G.nr);
- cal('lx','Grid length','m',Lx.toFixed(2),'','1 m outside the fence');cal('ly','Grid width','m',Ly.toFixed(2));row(sec,'D','Mesh spacing selected','m','assumed',D,'','The tool selects the largest spacing that passes, from 10 m to 2.5 m.');
- asm('dc','Conductor diameter','m',+dc.toFixed(5),'Stranded, 75% fill');asm('nr','Earth rods, 3 m','',G.nr);
- cal('lc','Total grid conductor','m','(ROUND({ly}/{D},0)+1)*{lx}+(ROUND({lx}/{D},0)+1)*{ly}');cal('lr','Total rod length','m','{nr}*3');
+ cal('lx','Grid length','m',Lx.toFixed(2),'','1 m outside the fence');cal('ly','Grid width','m',Ly.toFixed(2));sel('D','Mesh spacing selected','m',D,'The tool selects the largest spacing that passes, from 10 m to 2.5 m.');
+ sel('dc','Conductor diameter','m',+dc.toFixed(5),'Stranded, 75% fill');sel('nr','Earth rods, 3 m','',G.nr);
+ cal('lc','Total grid conductor','m','(ROUNDUP({ly}/{D},0)+1)*{lx}+(ROUNDUP({lx}/{D},0)+1)*{ly}','','The real spacing is not larger than the selected spacing.');cal('lr','Total rod length','m','{nr}*3');
  cal('ng','Geometric factor n','','2*{lc}/(2*({lx}+{ly}))*SQRT(2*({lx}+{ly})/(4*SQRT({lx}*{ly})))','','IEEE 80 method');
  cal('km','Mesh factor Km','','(LN({D}^2/(16*{dep}*{dc})+({D}+2*{dep})^2/(8*{D}*{dc})-{dep}/(4*{dc}))+1/SQRT(1+{dep})*LN(8/(PI()*(2*{ng}-1))))/(2*PI())');cal('ki','Irregularity factor Ki','','0.644+0.148*{ng}');
  cal('lm','Effective length LM','m','{lc}+(1.55+1.22*3/SQRT({lx}^2+{ly}^2))*{lr}');cal('emv','Mesh touch voltage','V','{rho}*{km}*{ki}*{ig}/{lm}');chk('kem','Touch voltage in the substation is within the limit','{emv}<={vt}','EDI001|5.3.1|25');chk('kfn','Touch voltage at the fence, from the outside, is within the limit','{emv}<={vfr}','EDI001|5.3.1|25','The mesh voltage is a cautious value for the fence.');
@@ -162,13 +162,13 @@ function design(I,id){
  chk('kepr','Earth potential rise is safe outside the fence without a study','{epr}<={vtp}','EDI001|5.3.2|26','If this check is not OK, calculate the touch, step and transfer voltages outside the fence.');
  if(V.kepr!='OK')W.push(['EDI001|5.3.2|26',`The earth potential rise is ${Math.round(V.epr).toLocaleString('en-AU')} V. The public touch limit on soil is ${Math.round(V.vtp)} V. Before approval, a study must include the area outside the fence: water pipes, metal fences, telephone cables, low voltage neutrals and adjacent buildings.`]);
 
- const X={I,p,s,o,n,ult,bus,nf,txcb,V,W,L:LO,cp,nfd,tube,row:(...a)=>row(sec,...a),std,asm,cal,chk,inp,sec:t=>sec=t},PR=secondary(X);
+ const X={I,p,s,o,n,ult,bus,nf,txcb,V,W,L:LO,cp,nfd,tube,row:(...a)=>row(sec,...a),std,asm,sel,cal,chk,inp,sec:t=>sec=t},PR=secondary(X);
  sec='Lightning and surge protection';
  std('sph','Rolling sphere radius','m',SPH[p],'SDI520|Annexure C, Table 11|30','For a ground flash density of 3 and the area of one mast. Calculate it again for the site.');std('mh','Mast height','m',20,'SDI520|4.2');
- LO.masts(SPH[p],20);cal('nm','Masts in the layout','',String(LO.nMast),'','The tool tests '+LO.nPts+' equipment points against the sphere from 144 directions.');cal('npt','Points that a sphere can touch','',String(LO.nBad));cc('ml','Masts to live parts',LO.mastLive,5,'SDI520|4.2');chk('kls','All test points are protected','{npt}=0','SDI520|4.2');
+ LO.masts(SPH[p],20);cal('nm','Masts in the layout','',String(LO.nMast),'','The tool tests '+LO.nPts+' equipment points against the sphere from 144 directions.');cal('npt','Points that a sphere can touch','',String(LO.nBad));cc('ml','Masts to live parts',LO.mastLive,5,'SDI520|4.2');cc('obj','Equipment, masts and buildings to the fence',LO.fenceGap(),2,'SDI524|5.10|12','A person can use an object near the fence to climb over it.');chk('kls','All test points are protected','{npt}=0','SDI520|4.2');
  [p,s].forEach((k,j)=>{std('ur'+j,`Surge arrester rated voltage, ${k} kV`,'kV',ARR[k][0],'SDI520|Table 4','Effectively earthed system');std('li'+j,`Lightning impulse withstand, ${k} kV`,'kV',LIWV[k],'SDI501|8.3, Table 10|31')});
  sec='Auxiliary supplies';
- const aux=I.afic=='no'||V.firm<=70&&V.firm>50?315:V.firm<=50?200:500;std('aux','Auxiliary transformer','kVA',aux,'SDI501|Table 11|33','One auxiliary transformer and a backup supply with a changeover (SDI 511).');
+ const aux=I.afic=='no'||V.firm<=70&&V.firm>50?315:V.firm<=50?200:500;std('aux','Auxiliary transformer','kVA',aux,'SDI501|Table 11|33');std('naux','Auxiliary transformers','',LO.nAux,sts?'SDI511|5.2.1|5':'SDI511|5.2.3|5',sts?'Two supplies, from the tertiary windings of two power transformers.':`It has its own ${s} kV circuit breaker. The backup is a street supply with a changeover.`);
  const big=sts||p==132&&V.firm>20;std('ah','110 V battery, two systems','Ah',big?300:200,'SDI501|9.1.5, Table 12');std('chg','110 V battery charger','A',big?35:25,'SDI501|Table 12');std('b48','48 V battery','Ah',200,'SDI501|Table 12');
 
  const CV=civil(X);LO.dig();LO.foot(CV.D);
@@ -186,15 +186,16 @@ function design(I,id){
  W.push(['SDI501|6.2|20','A probabilistic analysis of load at risk is necessary before the final configuration.']);
  const checks=C.filter(r=>r.kind=='check');
  // real = the result depends on the inputs; sized = the tool selected a size that passes; layout = the tool set the dimension
- checks.forEach(c=>c.cls=/^k(cap|sr|pr|amp|cu2|em|fn|ct|vt|ls|kn|[bdtp](post|disc|bus|gan|mast))$/.test(c.id)?'sized':/^k(bay2?|phc|hgt|fen|rd|road|gate|gb|ml)$/.test(c.id)?'layout':'real');
+ checks.forEach(c=>c.cls=/^k(cap|sr|pr|amp|cu2|em|fn|ct|vt|ls|kn|[bdtp](post|disc|bus|gan|mast))$/.test(c.id)?'sized':/^k(bay2?|phc|hgt|fen|rd|road|gate|gb|ml|spn|obj)$/.test(c.id)?'layout':'real');
  // equipment list
- const E=[],q=(item,num,spec,ref)=>num&&E.push({item,num,spec,ref:ref||''}),ncb=LO.count('cb')/3,new_=n-o.reuse;
- q('Power transformer, new',new_,`${I.pair} kV, ${o.m} MVA, ${o.Z} pu on 100 MVA, on-load tap changer`,'SDI501|Table 6|25');q('Power transformer, existing',o.reuse,`${o.m} MVA, keep and verify the condition`);
- q(`${p} kV circuit breaker, 3-phase`,ncb,`${prate} A, ${SC[p]} kA for 1 s`,'SDI501|Tables 8 and 10|27');q(`${p} kV disconnector, 3-phase`,LO.count('ds')/3,`${prate} A`,'SDI501|Table 8|27');q(`${p} kV current transformer, 1-phase`,LO.count('ct'),`${CTS(p)}`,'PDI1000|Tables 34 and 35|46');q(`${p} kV voltage transformer, 1-phase`,LO.count('vt'),`${p} kV`);
- q(`${p} kV surge arrester, 1-phase`,LO.count('sa'),`Ur ${ARR[p][0]} kV`,'SDI520|Table 4');q(`${p} kV tube busbar`,Math.ceil(LO.tubeLen),`${tube[0]} x ${tube[1]} mm 6101-T6, metres`,'SDI517|Annexure 1');
- q(`${s} kV feeder panel`,nfd,`${sts?1250:630} A, ${SC[s]} kA`,'SDI501|Table 2|15');q(`${s} kV transformer panel`,o.txs,`${o.srate} A, ${SC[s]} kA`,'SDI501|Table 2|15');q(`${s} kV bus-section circuit breaker`,o.bs,`${o.srate} A`,'SDI501|Table 2|15');
- q('Auxiliary transformer',1,`${aux} kVA`,'SDI501|Table 11|33');q('110 V battery and charger',2,`${big?300:200} Ah, ${big?35:25} A`,'SDI501|Table 12');q('48 V battery and charger',1,'200 Ah, 25 A','SDI501|Table 12');
+ // All quantities come from the device list and the switchgear panels of the layout. The single line diagram reads the same two lists.
+ const E=[],q=(item,num,spec,ref)=>num&&E.push({item,num,spec,ref:ref||''}),ncb=LO.num('cb'),new_=n-o.reuse,VG=sts?'YNyn0d1':'';
+ q('Power transformer, new',new_,`${I.pair} kV, ${o.m} MVA, ${o.Z} pu on 100 MVA, on-load tap changer${VG?', '+VG:''}`,'SDI501|Table 6|25');q('Power transformer, existing',o.reuse,`${o.m} MVA, keep and verify the condition`);
+ q(`${p} kV circuit breaker, 3-phase`,ncb,`${prate} A, ${SC[p]} kA for 1 s`,'SDI501|Tables 8 and 10|27');q(`${p} kV disconnector, 3-phase`,LO.num('ds'),`${prate} A`,'SDI501|Table 8|27');q(`${p} kV current transformer, 1-phase`,3*LO.num('ct'),`${CTS(p)}`,'PDI1000|Tables 34 and 35|46');q(`${p} kV voltage transformer, 1-phase`,3*LO.num('vt'),`${p} kV`);
+ q(`${p} kV surge arrester, 1-phase`,3*LO.num('sa'),`Ur ${ARR[p][0]} kV`,'SDI520|Table 4');if(bus!='tail')q(`${p} kV busbar support insulator`,LO.O.filter(a=>a.k=='pi').length,`${V.ins} kN`,'SDI517|Annexure 1');q(`${p} kV tube busbar`,Math.ceil(LO.tubeLen),`${tube[0]} x ${tube[1]} mm 6101-T6, metres`,'SDI517|Annexure 1');
+ q(`${s} kV feeder panel`,LO.panels('f'),`${sts?1250:630} A, ${SC[s]} kA`,'SDI501|Table 2|15');q(`${s} kV transformer panel`,LO.panels('tx'),`${o.srate} A, ${SC[s]} kA`,'SDI501|Table 2|15');q(`${s} kV bus-section circuit breaker`,LO.panels('bs'),`${o.srate} A`,'SDI501|Table 2|15');q(`${s} kV busbar riser panel`,LO.panels('r'),`${o.srate} A`);q(`${s} kV busbar voltage transformer panel`,LO.panels('vt'),`${s} kV`);q(`${s} kV auxiliary transformer panel`,LO.panels('aux'),`${SC[s]} kA`,'SDI511|5.2.3|6');q(`${s} kV spare panel`,LO.panels('s'),'Space or spare');
+ q('Auxiliary transformer',LO.nAux,`${aux} kVA`,'SDI501|Table 11|33');q('110 V battery and charger',2,`${big?300:200} Ah, ${big?35:25} A`,'SDI501|Table 12');q('48 V battery and charger',1,'200 Ah, 25 A','SDI501|Table 12');
  q('Oil bund',n,`${LO.bw.toFixed(1)} x ${LO.bl.toFixed(1)} x ${V.bh} m`,'SDI540|5.3.4');q('Fire wall, 4 hour',LO.nWall,`${LO.wallH.toFixed(1)} m high`,'SDI503|5.5.2');q('Oil and water separator',1,'10 mg/L maximum discharge','SDI540|5.2');q('Lightning mast',LO.nMast,'20 m','SDI520|4.2');
  q('Earth grid conductor',Math.ceil(V.lc),`${cu} mm² bare copper, metres`,'EDI516|5.7.1.1');q('Crushed rock strip outside the fence',Math.ceil(2*(LO.w+LO.d)),'1.2 m wide, 100 mm thick, metres','EDI001|5.3.1|25');q('Earth rod',G.nr,'3 m copper-clad','EDI516|5.7.1.2');q('Security fence',Math.ceil(2*(LO.w+LO.d)),'3.25 m effective height, metres','SDI524|5.4.2');q('Switchroom and control building',1,`${LO.bdw.toFixed(1)} x ${LO.bdd.toFixed(1)} m`,'SDI510|6.1|22');
  PR.E.forEach(a=>q(...a));CV.E.forEach(a=>q(...a));
- return{I,p,s,o,opts,PR,CV,T:[...PR.T,...CV.T],n,ult,bus,nf,txcb,V,C,W,E,checks,L:LO,tube,prate,ncb,nfd,cu,D,aux}}
+ return{I,p,s,o,opts,PR,CV,T:[...PR.T,...CV.T],n,ult,bus,nf,txcb,V,C,W,E,checks,L:LO,tube,prate,ncb,nfd,cu,D,aux,VG}}

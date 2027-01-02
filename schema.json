@@ -11,6 +11,12 @@
    "description": "Project name",
    "default": "Example zone substation"
   },
+  "client": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "Client or organisation",
+   "default": ""
+  },
   "pair": {
    "enum": [
     "33/11",
